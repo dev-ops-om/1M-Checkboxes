@@ -1,0 +1,4 @@
+node_modules/
+.env
+oidc-server/.env
+oidc-server/cert/private.pem
