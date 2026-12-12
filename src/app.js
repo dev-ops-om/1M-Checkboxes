@@ -4,7 +4,14 @@ import path from 'node:path';
 import ApiError from './common/utils/ApiError.js';
 import {env} from'./common/config/env.js'
 import checkboxRoutes from './modules/checkbox/checkbox.routes.js';
+import { createRateLimiter } from './common/midlleware/rateLimit.middleware.js';
 
+
+const apiLimiter = createRateLimiter({
+  maxRequests: 5,
+  windowSeconds: 60,
+  prefix: 'http',
+});
 
 const app=express();
 
@@ -20,6 +27,7 @@ app.get('/health',(req,res)=>{
     });
 });
 
+app.use('/api', apiLimiter);
 app.use('/api/checkboxes',checkboxRoutes);
 // 404 handler
 app.use((req, res, next) => {
