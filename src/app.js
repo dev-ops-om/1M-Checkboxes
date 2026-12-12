@@ -5,7 +5,7 @@ import ApiError from './common/utils/ApiError.js';
 import {env} from'./common/config/env.js'
 import checkboxRoutes from './modules/checkbox/checkbox.routes.js';
 import { createRateLimiter } from './common/midlleware/rateLimit.middleware.js';
-
+import authRoutes from './modules/auth/auth.routes.js';
 
 const apiLimiter = createRateLimiter({
   maxRequests: 5,
@@ -28,6 +28,7 @@ app.get('/health',(req,res)=>{
 });
 
 app.use('/api', apiLimiter);
+app.use('/api/auth', authRoutes);
 app.use('/api/checkboxes',checkboxRoutes);
 // 404 handler
 app.use((req, res, next) => {
