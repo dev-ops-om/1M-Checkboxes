@@ -3,6 +3,8 @@ import cookieParser from 'cookie-parser';
 import path from 'node:path';
 import ApiError from './common/utils/ApiError.js';
 import {env} from'./common/config/env.js'
+import checkboxRoutes from './modules/checkbox/checkbox.routes.js';
+
 
 const app=express();
 
@@ -17,6 +19,8 @@ app.get('/health',(req,res)=>{
         uptime:process.uptime(),
     });
 });
+
+app.use('/api/checkboxes',checkboxRoutes);
 // 404 handler
 app.use((req, res, next) => {
   next(ApiError.notFound(`Route ${req.originalUrl} not found`));
