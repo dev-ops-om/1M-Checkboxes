@@ -32,7 +32,7 @@ export const register = async ({ name, email, password }) => {
   delete userObj.password;
   delete userObj.verificationToken;
 
-    if (process.env.NODE_ENV === 'development') {
+   if (process.env.NODE_ENV === 'development' || process.env.ALLOW_INSTANT_VERIFY === 'true') {
     userObj.verificationToken = rawToken;
   }
   return userObj;
