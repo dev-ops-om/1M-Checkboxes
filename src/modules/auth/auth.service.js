@@ -30,7 +30,7 @@ export async function createLoginUrl() {
     `${STATE_PREFIX}${state}`,
     JSON.stringify({ codeVerifier, nonce }),
     'EX',
-    300
+    900,
   );
 
   const params = new URLSearchParams({
