@@ -3,118 +3,214 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DEV-OPS Auth</title>
+    <title>DEV-OPS Auth — Sign In</title>
     <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
-        font-family: system-ui, sans-serif;
+        font-family: system-ui, -apple-system, sans-serif;
         background: #0f172a;
         color: #f8fafc;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        display: grid;
+        place-items: center;
         min-height: 100vh;
-        margin: 0;
+        padding: 1rem;
       }
       .card {
         background: #1e293b;
         padding: 2rem;
         border-radius: 12px;
         width: 100%;
-        max-width: 360px;
-        border: 1px solid #334155;
+        max-width: 390px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
       }
-      h2 {
-        margin-top: 0;
+      .brand { font-size: 0.8rem; color: #38bdf8; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+      h2 { margin-bottom: 0.4rem; }
+      .sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.25rem; }
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1.25rem; }
+      .tab {
+        padding: 0.55rem; border: 1px solid #334155; border-radius: 8px;
+        background: #0f172a; color: #94a3b8; cursor: pointer; font-weight: 600;
       }
+      .tab.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+      label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 0.35rem; }
       input {
-        width: 100%;
-        padding: 10px;
-        margin: 8px 0 16px;
-        border-radius: 6px;
-        border: 1px solid #475569;
-        background: #0f172a;
-        color: #fff;
-        box-sizing: border-box;
+        width: 100%; padding: 0.65rem; border-radius: 8px;
+        border: 1px solid #334155; background: #0f172a;
+        color: #fff; margin-bottom: 1rem;
       }
-      button {
-        width: 100%;
-        padding: 10px;
-        border: none;
-        border-radius: 6px;
-        background: #10b981;
-        color: #fff;
-        font-weight: 600;
-        cursor: pointer;
+      button[type="submit"], .verify-btn {
+        width: 100%; padding: 0.75rem; background: #3b82f6;
+        border: none; border-radius: 8px; color: #fff;
+        font-weight: 600; cursor: pointer;
       }
-      button:hover {
-        background: #059669;
+      .verify-btn { background: #10b981; margin-top: 0.75rem; }
+      .msg {
+        padding: 0.75rem; border-radius: 8px; font-size: 0.85rem;
+        margin-bottom: 1rem; display: none;
       }
-      #error {
-        color: #f87171;
-        margin-bottom: 12px;
-        display: none;
-        font-size: 0.9rem;
-      }
+      .msg.error { background: #7f1d1d; color: #fecaca; display: block; }
+      .msg.success { background: #064e3b; color: #a7f3d0; display: block; }
+      .hidden { display: none; }
     </style>
   </head>
   <body>
     <div class="card">
-      <h2>Sign In</h2>
-      <p style="color: #94a3b8; font-size: 0.9rem">
-        Sign in to continue to the application
-      </p>
-      <div id="error"></div>
+      <div class="brand">DEV-OPS Auth</div>
+      <h2 id="title">Sign In</h2>
+      <p class="sub">Authenticate to continue to 1M Checkboxes</p>
+
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabLogin">Sign In</button>
+        <button type="button" class="tab" id="tabRegister">Create Account</button>
+      </div>
+
+      <div id="statusMsg" class="msg"></div>
+
+      <!-- Sign In Form -->
       <form id="loginForm">
         <label>Email</label>
-        <input type="email" id="email" required placeholder="test@test.com" />
+        <input type="email" id="loginEmail" required placeholder="you@example.com" />
         <label>Password</label>
-        <input type="password" id="password" required placeholder="••••••••" />
+        <input type="password" id="loginPassword" required placeholder="••••••••" />
         <button type="submit">Sign In & Authorize</button>
       </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden">
+        <label>Name</label>
+        <input type="text" id="regName" required minlength="2" placeholder="Om" />
+        <label>Email</label>
+        <input type="email" id="regEmail" required placeholder="you@example.com" />
+        <label>Password (min 8 chars)</label>
+        <input type="password" id="regPassword" required minlength="8" placeholder="••••••••" />
+        <button type="submit">Create Account</button>
+      </form>
+
+      <!-- Dev-mode one-click verification box -->
+      <div id="verifyBox" class="hidden">
+        <button type="button" id="verifyBtn" class="verify-btn">
+          Verify Email Now (Dev Mode)
+        </button>
+      </div>
     </div>
 
     <script>
       const params = new URLSearchParams(window.location.search);
-      const errorEl = document.getElementById("error");
+      const statusMsg = document.getElementById('statusMsg');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const verifyBox = document.getElementById('verifyBox');
+      const verifyBtn = document.getElementById('verifyBtn');
+      const title = document.getElementById('title');
 
-      document
-        .getElementById("loginForm")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
-          errorEl.style.display = "none";
+      let pendingVerifyToken = null;
+      let pendingEmail = '';
 
-          const email = document.getElementById("email").value.trim();
-          const password = document.getElementById("password").value;
+      function showMessage(text, type) {
+        statusMsg.textContent = text;
+        statusMsg.className = `msg ${type}`;
+      }
 
-          const loginRes = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password }),
-            credentials: "include",
-          });
+      function switchTab(mode) {
+        statusMsg.className = 'msg';
+        verifyBox.classList.add('hidden');
+        if (mode === 'login') {
+          title.textContent = 'Sign In';
+          tabLogin.classList.add('active');
+          tabRegister.classList.remove('active');
+          loginForm.classList.remove('hidden');
+          registerForm.classList.add('hidden');
+        } else {
+          title.textContent = 'Create Account';
+          tabRegister.classList.add('active');
+          tabLogin.classList.remove('active');
+          registerForm.classList.remove('hidden');
+          loginForm.classList.add('hidden');
+        }
+      }
 
-          const loginData = await loginRes.json();
-          if (!loginRes.ok) {
-            errorEl.textContent = loginData.message || "Login failed";
-            errorEl.style.display = "block";
-            return;
-          }
+      tabLogin.addEventListener('click', () => switchTab('login'));
+      tabRegister.addEventListener('click', () => switchTab('register'));
 
-          const accessToken = loginData.data.accessToken;
+      // 1. Register + show dev verify button
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
 
-          const authRes = await fetch(`/oidc/authorize?${params.toString()}`, {
-            headers: { Authorization: `Bearer ${accessToken}` },
-          });
-
-          const authData = await authRes.json();
-          if (!authRes.ok) {
-            errorEl.textContent = authData.message || "Authorization failed";
-            errorEl.style.display = "block";
-            return;
-          }
-
-          window.location.href = authData.redirectUrl;
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password }),
         });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage(data.message || 'Registration failed', 'error');
+          return;
+        }
+
+        pendingEmail = email;
+        pendingVerifyToken = data.data?.verificationToken || null;
+        showMessage('Account created! Verify your email to sign in.', 'success');
+        if (pendingVerifyToken) {
+          verifyBox.classList.remove('hidden');
+        }
+      });
+
+      // 2. One-click email verification
+      verifyBtn.addEventListener('click', async () => {
+        if (!pendingVerifyToken) return;
+        const res = await fetch(`/api/auth/verify-email/${pendingVerifyToken}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage(data.message || 'Verification failed', 'error');
+          return;
+        }
+
+        switchTab('login');
+        document.getElementById('loginEmail').value = pendingEmail;
+        showMessage('Email verified! Enter your password to sign in.', 'success');
+      });
+
+      // 3. Sign In -> OIDC /oidc/authorize
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        statusMsg.className = 'msg';
+
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+
+        const loginRes = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+          credentials: 'include',
+        });
+        const loginData = await loginRes.json();
+
+        if (!loginRes.ok) {
+          showMessage(loginData.message || 'Login failed', 'error');
+          return;
+        }
+
+        const accessToken = loginData.data.accessToken;
+        const authRes = await fetch(`/oidc/authorize?${params.toString()}`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const authData = await authRes.json();
+
+        if (!authRes.ok) {
+          showMessage(authData.message || 'OIDC authorization failed', 'error');
+          return;
+        }
+
+        window.location.href = authData.redirectUrl;
+      });
     </script>
   </body>
 </html>

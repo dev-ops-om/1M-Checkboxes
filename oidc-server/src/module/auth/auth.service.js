@@ -31,6 +31,10 @@ export const register = async ({ name, email, password }) => {
   const userObj = user.toObject();
   delete userObj.password;
   delete userObj.verificationToken;
+
+    if (process.env.NODE_ENV === 'development') {
+    userObj.verificationToken = rawToken;
+  }
   return userObj;
 };
 

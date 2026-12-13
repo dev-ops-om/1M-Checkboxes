@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1 Million Checkboxes</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>1 Million Checkboxes</h1>
+     
+    </div>
+
+    <div class="auth-area">
+      <span id="userBadge" class="badge guest">Guest (Read-Only)</span>
+      <a id="loginBtn" href="/api/auth/login" class="btn primary">Login with DEV-OPS Auth</a>
+      <button id="logoutBtn" type="button" class="btn secondary hidden">Logout</button>
+    </div>
+  </header>
+
+  <section class="stats-bar">
+    <div class="stat">Checked: <strong id="checkedCount">0</strong> / 1,000,000</div>
+    <div class="stat">Online: <strong id="onlineCount">1</strong></div>
+    <div class="stat">Viewing: <strong id="viewingRange">0 – 0</strong></div>
+
+    <form id="jumpForm" class="jump-form">
+      <input type="number" id="jumpInput" min="0" max="999999" placeholder="Jump to # (0-999999)" />
+      <button type="submit" class="btn secondary">Go</button>
+    </form>
+  </section>
+
+  <div id="toast" class="toast" role="alert"></div>
+
+  <main id="viewport" class="viewport">
+    <div id="spacer" class="spacer">
+      <div id="grid" class="grid"></div>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #090d18;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.topbar, .stats-bar, .viewport {
+  width: min(100%, 960px);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+h1 { margin: 0; font-size: 1.75rem; }
+.subtitle { margin: 0.25rem 0 0; color: #94a3b8; font-size: 0.9rem; }
+
+.auth-area { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+.badge {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.badge.guest { background: #334155; color: #cbd5e1; }
+.badge.authed { background: #065f46; color: #a7f3d0; }
+
+.btn {
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.btn.primary { background: #7c3aed; color: #fff; }
+.btn.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+
+.stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.jump-form { display: flex; gap: 0.5rem; }
+.jump-form input {
+  width: 170px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #fff;
+}
+
+.viewport {
+  height: 540px;
+  overflow-y: auto;
+  position: relative;
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  padding: 0 0.75rem;
+}
+
+.spacer { position: relative; width: 100%; }
+
+.grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 4px;
+}
+
+.grid input[type="checkbox"] {
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #8b5cf6;
+}
+
+.toast {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  background: #991b1b;
+  color: #fee2e2;
+  font-weight: 600;
+  display: none;
+  z-index: 20;
+}
+.toast.show { display: block; }
+.hidden { display: none; }
