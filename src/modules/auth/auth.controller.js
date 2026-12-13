@@ -32,7 +32,7 @@ export async function callback(req, res, next) {
 
     return res.redirect('/');
   } catch (error) {
-    next(error);
+    return res.redirect(`/?auth_error=${encodeURIComponent(error.message || 'Login failed, please try again')}`);
   }
 }
 

@@ -259,3 +259,36 @@ h1 {
 .hidden {
   display: none !important;
 }
+
+@media (max-width: 600px) {
+  body {
+    padding: 0.9rem;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .stats-bar {
+    font-size: 0.82rem;
+    padding: 0.75rem;
+  }
+
+  .jump-form {
+    width: 100%;
+  }
+
+  .jump-form input {
+    flex: 1;
+    width: auto;
+  }
+
+  .viewport {
+    height: 62vh;
+    padding: 0 0.5rem;
+  }
+
+  .grid input[type="checkbox"] {
+    height: 34px;
+  }
+}

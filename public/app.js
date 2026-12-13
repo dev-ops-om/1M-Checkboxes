@@ -1,6 +1,7 @@
 const TOTAL_CHECKBOXES = 1_000_000;
-const COLS = 20;
-const ROW_HEIGHT = 34; // 30px checkbox + 4px gap
+const IS_MOBILE = window.innerWidth <= 600;
+const COLS = IS_MOBILE ? 10 : 20;
+const ROW_HEIGHT = IS_MOBILE ? 38 : 34; // checkbox height + 4px gap
 const TOTAL_ROWS = TOTAL_CHECKBOXES / COLS;
 const BUFFER_ROWS = 4;
 
@@ -22,6 +23,7 @@ const jumpInput = document.getElementById('jumpInput');
 const toastEl = document.getElementById('toast');
 
 spacer.style.height = `${TOTAL_ROWS * ROW_HEIGHT}px`;
+grid.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
 
 const socket = io();
 let currentUser = null;
@@ -147,6 +149,12 @@ socket.on('server:error', (data) => {
 
 // Boot
 window.addEventListener('load', async () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('auth_error')) {
+    showToast(urlParams.get('auth_error'));
+    window.history.replaceState({}, '', '/');
+  }
+
   await loadAuth();
   await Promise.all([loadStats(), renderVisibleWindow()]);
 });
