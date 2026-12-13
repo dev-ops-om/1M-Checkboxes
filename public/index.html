@@ -31,12 +31,27 @@
     </form>
   </section>
 
-  <div id="toast" class="toast" role="alert"></div>
 
+
+  <div id="toast" class="toast" role="alert"></div>
+  <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Login Required</h3>
+      <p>Sign in with <strong>DEV-OPS Auth</strong> to toggle checkboxes in real time.</p>
+      <div class="modal-actions">
+        <button id="closeModalBtn" type="button" class="btn secondary">Cancel</button>
+        <a href="/api/auth/login" class="btn primary">Login with DEV-OPS Auth</a>
+      </div>
+    </div>
+  </div>
+
+  
   <main id="viewport" class="viewport">
     <div id="spacer" class="spacer">
       <div id="grid" class="grid"></div>
     </div>
+
+    
   </main>
 
   <script src="/socket.io/socket.io.js"></script>

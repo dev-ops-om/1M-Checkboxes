@@ -4,6 +4,10 @@ const ROW_HEIGHT = 34; // 30px checkbox + 4px gap
 const TOTAL_ROWS = TOTAL_CHECKBOXES / COLS;
 const BUFFER_ROWS = 4;
 
+
+
+const loginModal = document.getElementById('loginModal');
+const closeModalBtn = document.getElementById('closeModalBtn');
 const viewport = document.getElementById('viewport');
 const spacer = document.getElementById('spacer');
 const grid = document.getElementById('grid');
@@ -77,8 +81,10 @@ async function renderVisibleWindow() {
 
   const res = await fetch(`/api/checkboxes?start=${startIndex}&limit=${limit}`);
   const data = await res.json();
-  if (!data.success) return;
-
+ if (!data.success) {
+  showToast(data.message || 'Failed to load checkboxes');
+  return;
+}
   const { states } = data.data;
   grid.style.transform = `translateY(${startRow * ROW_HEIGHT}px)`;
   viewingRangeEl.textContent = `${startIndex.toLocaleString()} – ${(startIndex + states.length - 1).toLocaleString()}`;
@@ -92,14 +98,14 @@ async function renderVisibleWindow() {
     input.title = `Checkbox #${index}`;
     input.checked = isChecked;
 
-    input.addEventListener('click', (e) => {
-      if (!currentUser) {
-        e.preventDefault();
-        showToast('Please login with DEV-OPS Auth to toggle checkboxes.');
-        return;
-      }
-      socket.emit('client:checkbox:change', { index, checked: input.checked });
-    });
+  input.addEventListener('click', (e) => {
+  if (!currentUser) {
+    e.preventDefault();
+    openLoginModal();
+    return;
+  }
+  socket.emit('client:checkbox:change', { index, checked: input.checked });
+});
 
     fragment.appendChild(input);
   });
@@ -143,4 +149,17 @@ socket.on('server:error', (data) => {
 window.addEventListener('load', async () => {
   await loadAuth();
   await Promise.all([loadStats(), renderVisibleWindow()]);
+});
+
+function openLoginModal() {
+  loginModal.classList.remove('hidden');
+}
+
+function closeLoginModal() {
+  loginModal.classList.add('hidden');
+}
+
+closeModalBtn.addEventListener('click', closeLoginModal);
+loginModal.addEventListener('click', (e) => {
+  if (e.target === loginModal) closeLoginModal();
 });

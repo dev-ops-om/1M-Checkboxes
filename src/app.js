@@ -8,7 +8,7 @@ import { createRateLimiter } from './common/midlleware/rateLimit.middleware.js';
 import authRoutes from './modules/auth/auth.routes.js';
 
 const apiLimiter = createRateLimiter({
-  maxRequests: 5,
+  maxRequests: 120,
   windowSeconds: 60,
   prefix: 'http',
 });
