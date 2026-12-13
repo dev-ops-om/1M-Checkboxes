@@ -107,6 +107,3 @@ Open `http://localhost:8900` in your browser.
 | `OIDC_REDIRECT_URI` | OAuth callback URL | `http://localhost:8900/api/auth/callback` |
 | `SESSION_SECRET` | HMAC secret for session cookie | `random_secret_string` |
 
-## Demo Video
-
-- **YouTube (Unlisted):** `<ADD_YOUR_YOUTUBE_LINK_HERE>`
