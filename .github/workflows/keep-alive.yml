@@ -1,9 +1,8 @@
-name: Keep 1M Checkboxes Warm
+name: Manual Health Check (1M Checkboxes)
 
 on:
-  schedule:
-    # Ping every 14 minutes to keep Render free tier warm
-    - cron: "*/14 * * * *"
+  # Scheduled cron disabled to stay within Render's 750 free hours/month quota
+  # (BookMyTicket uses the 24/7 slot; service wakes automatically on visitor request)
   workflow_dispatch:
 
 jobs:
