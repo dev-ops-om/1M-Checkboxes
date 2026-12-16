@@ -1,0 +1,17 @@
+name: Keep 1M Checkboxes Warm
+
+on:
+  schedule:
+    # Ping every 14 minutes to keep Render free tier warm
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health endpoint
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 https://onem-checkboxes-x6lx.onrender.com/health)
+          echo "Health check status: $status"
+          test "$status" = "200"

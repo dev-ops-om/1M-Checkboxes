@@ -1,6 +1,26 @@
 # 1 Million Checkboxes
 
+[![Live Demo](https://img.shields.io/badge/Live%20App-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://onem-checkboxes-x6lx.onrender.com)
+[![Node.js](https://img.shields.io/badge/Node.js-v18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-5.x-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-Real--Time-010101?style=for-the-badge&logo=socket.io&logoColor=white)](https://socket.io/)
+[![Redis](https://img.shields.io/badge/Redis-Bitmaps%20%2B%20Pub%2FSub-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
+
+> **Live Web Application:** [https://onem-checkboxes-x6lx.onrender.com](https://onem-checkboxes-x6lx.onrender.com)
+
 A real-time collaborative grid of **1,000,000 checkboxes** built with Node.js, Express 5, Socket.IO, Redis (Valkey) Bitmaps + Pub/Sub, custom Redis rate limiting, and an OAuth 2.0 / OIDC authentication server (**DEV-OPS Auth**).
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    B["Browser (Virtualized Grid ~480 DOM nodes)"] <-->|HTTP & Socket.IO| S["Express 5 + Socket.IO Server"]
+    S <-->|"SETBIT / GETRANGE / BITCOUNT (125 KB)"| R["Redis / Valkey"]
+    S <-->|"Pub/Sub (pubsub:checkbox:change)"| R
+    S <-->|"Fixed-Window Rate Limit (INCR/EXPIRE)"| R
+    B -->|"OIDC PKCE S256 (/api/auth/login)"| O["OAuth-OIDC-Core (DEV-OPS Auth)"]
+    S <-->|"Token Exchange & UserInfo"| O
+```
 
 ## Tech Stack
 
